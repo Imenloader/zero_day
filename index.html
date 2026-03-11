@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgentForce Pro - World-Class Customer Service Platform</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-bolt"></i>
+                <span>AgentForce Pro</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#dashboard">Dashboard</a></li>
+                <li><a href="#features">Features</a></li>
+                <li><a href="#ai-assistant">AI Assistant</a></li>
+                <li><a href="#analytics">Analytics</a></li>
+                <li><a href="#training">Training</a></li>
+            </ul>
+            <div class="nav-actions">
+                <button class="btn-notification">
+                    <i class="fas fa-bell"></i>
+                    <span class="badge">3</span>
+                </button>
+                <div class="profile">
+                    <img src="https://ui-avatars.com/api/?name=Sarah+Johnson&background=6366f1&color=fff" alt="Profile">
+                    <span>Sarah Johnson</span>
+                </div>
+            </div>
+            <button class="mobile-toggle">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-badge">
+                <i class="fas fa-trophy"></i>
+                <span>#1 Rated Agent Productivity Platform</span>
+            </div>
+            <h1>Empower Your Agents.<br><span class="gradient-text">Transform Customer Service.</span></h1>
+            <p class="hero-subtitle">The ultimate platform built by developers and customer service experts to help agents work faster, smarter, and with more grit. Experience the future of customer engagement.</p>
+            <div class="hero-stats">
+                <div class="stat-card">
+                    <div class="stat-number">3.2x</div>
+                    <div class="stat-label">Faster Resolution</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">94%</div>
+                    <div class="stat-label">Customer Satisfaction</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">40%</div>
+                    <div class="stat-label">Time Saved</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">24/7</div>
+                    <div class="stat-label">AI Support</div>
+                </div>
+            </div>
+        </div>
+        <div class="hero-visual">
+            <div class="floating-cards">
+                <div class="float-card card-1">
+                    <i class="fas fa-comments"></i>
+                    <span>Live Chat Active</span>
+                </div>
+                <div class="float-card card-2">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Ticket Resolved</span>
+                </div>
+                <div class="float-card card-3">
+                    <i class="fas fa-star"></i>
+                    <span>5★ Rating</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Real-Time Dashboard -->
+    <section id="dashboard" class="dashboard-section">
+        <div class="section-header">
+            <h2>Real-Time Command Center</h2>
+            <p>Everything your agents need at their fingertips</p>
+        </div>
+        
+        <div class="dashboard-grid">
+            <!-- Quick Actions Panel -->
+            <div class="dashboard-card quick-actions">
+                <div class="card-header">
+                    <h3><i class="fas fa-flash"></i> Quick Actions</h3>
+                    <button class="btn-customize"><i class="fas fa-cog"></i></button>
+                </div>
+                <div class="action-grid">
+                    <button class="action-btn">
+                        <i class="fas fa-envelope"></i>
+                        <span>New Ticket</span>
+                    </button>
+                    <button class="action-btn">
+                        <i class="fas fa-phone"></i>
+                        <span>Call Back</span>
+                    </button>
+                    <button class="action-btn">
+                        <i class="fas fa-comment-dots"></i>
+                        <span>Live Chat</span>
+                    </button>
+                    <button class="action-btn">
+                        <i class="fas fa-users"></i>
+                        <span>Transfer</span>
+                    </button>
+                    <button class="action-btn">
+                        <i class="fas fa-tag"></i>
+                        <span>Add Tag</span>
+                    </button>
+                    <button class="action-btn">
+                        <i class="fas fa-clock"></i>
+                        <span>Schedule</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Active Conversations -->
+            <div class="dashboard-card active-conversations">
+                <div class="card-header">
+                    <h3><i class="fas fa-headset"></i> Active Conversations</h3>
+                    <span class="live-indicator">● Live</span>
+                </div>
+                <div class="conversation-list">
+                    <div class="conversation-item priority-high">
+                        <div class="conv-avatar">
+                            <img src="https://ui-avatars.com/api/?name=John+Doe&background=ef4444&color=fff" alt="Customer">
+                            <span class="status online"></span>
+                        </div>
+                        <div class="conv-info">
+                            <div class="conv-header">
+                                <h4>John Doe</h4>
+                                <span class="wait-time">Wait: 2m</span>
+                            </div>
+                            <p class="conv-message">My order hasn't arrived yet. Order #12345...</p>
+                            <div class="conv-tags">
+                                <span class="tag urgent">Urgent</span>
+                                <span class="tag shipping">Shipping</span>
+                            </div>
+                        </div>
+                        <button class="btn-respond">Respond</button>
+                    </div>
+                    <div class="conversation-item priority-medium">
+                        <div class="conv-avatar">
+                            <img src="https://ui-avatars.com/api/?name=Emma+Wilson&background=f59e0b&color=fff" alt="Customer">
+                            <span class="status online"></span>
+                        </div>
+                        <div class="conv-info">
+                            <div class="conv-header">
+                                <h4>Emma Wilson</h4>
+                                <span class="wait-time">Wait: 5m</span>
+                            </div>
+                            <p class="conv-message">How do I reset my password?</p>
+                            <div class="conv-tags">
+                                <span class="tag account">Account</span>
+                            </div>
+                        </div>
+                        <button class="btn-respond">Respond</button>
+                    </div>
+                    <div class="conversation-item priority-low">
+                        <div class="conv-avatar">
+                            <img src="https://ui-avatars.com/api/?name=Mike+Brown&background=10b981&color=fff" alt="Customer">
+                            <span class="status away"></span>
+                        </div>
+                        <div class="conv-info">
+                            <div class="conv-header">
+                                <h4>Mike Brown</h4>
+                                <span class="wait-time">Wait: 12m</span>
+                            </div>
+                            <p class="conv-message">Thanks for your help!</p>
+                            <div class="conv-tags">
+                                <span class="tag resolved">Resolved</span>
+                            </div>
+                        </div>
+                        <button class="btn-respond">Close</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Performance Metrics -->
+            <div class="dashboard-card performance-metrics">
+                <div class="card-header">
+                    <h3><i class="fas fa-chart-line"></i> Your Performance</h3>
+                    <select class="time-range">
+                        <option>Today</option>
+                        <option>This Week</option>
+                        <option>This Month</option>
+                    </select>
+                </div>
+                <div class="metrics-grid">
+                    <div class="metric-item">
+                        <div class="metric-icon positive">
+                            <i class="fas fa-arrow-up"></i>
+                        </div>
+                        <div class="metric-details">
+                            <div class="metric-value">47</div>
+                            <div class="metric-label">Tickets Resolved</div>
+                            <div class="metric-change">+12% vs yesterday</div>
+                        </div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-icon positive">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="metric-details">
+                            <div class="metric-value">4.2m</div>
+                            <div class="metric-label">Avg Response Time</div>
+                            <div class="metric-change">-18% improvement</div>
+                        </div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-icon positive">
+                            <i class="fas fa-smile"></i>
+                        </div>
+                        <div class="metric-details">
+                            <div class="metric-value">4.8/5</div>
+                            <div class="metric-label">Customer Rating</div>
+                            <div class="metric-change">Based on 23 reviews</div>
+                        </div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-icon neutral">
+                            <i class="fas fa-fire"></i>
+                        </div>
+                        <div class="metric-details">
+                            <div class="metric-value">12</div>
+                            <div class="metric-label">Day Streak</div>
+                            <div class="metric-change">Keep it up! 🔥</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Knowledge Base Quick Search -->
+            <div class="dashboard-card knowledge-search">
+                <div class="card-header">
+                    <h3><i class="fas fa-book"></i> Knowledge Base</h3>
+                </div>
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search articles, guides, solutions...">
+                    <button class="btn-search"><i class="fas fa-arrow-right"></i></button>
+                </div>
+                <div class="quick-articles">
+                    <div class="article-item">
+                        <i class="fas fa-file-alt"></i>
+                        <span>Refund Policy Guide</span>
+                        <span class="article-time">2 min read</span>
+                    </div>
+                    <div class="article-item">
+                        <i class="fas fa-file-alt"></i>
+                        <span>Shipping Delays - Common Issues</span>
+                        <span class="article-time">3 min read</span>
+                    </div>
+                    <div class="article-item">
+                        <i class="fas fa-file-alt"></i>
+                        <span>Password Reset Instructions</span>
+                        <span class="article-time">1 min read</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AI Assistant Section -->
+    <section id="ai-assistant" class="ai-section">
+        <div class="section-header">
+            <h2><i class="fas fa-robot"></i> AI-Powered Assistant</h2>
+            <p>Your intelligent co-pilot for exceptional customer service</p>
+        </div>
+        
+        <div class="ai-interface">
+            <div class="ai-chat-window">
+                <div class="chat-messages">
+                    <div class="message ai-message">
+                        <div class="message-avatar">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <div class="message-content">
+                            <p>Hello Sarah! I'm analyzing your current conversations. I notice you have a high-priority shipping issue. Would you like me to suggest a response?</p>
+                            <div class="suggested-actions">
+                                <button class="suggestion-btn">
+                                    <i class="fas fa-magic"></i>
+                                    Generate Response
+                                </button>
+                                <button class="suggestion-btn">
+                                    <i class="fas fa-database"></i>
+                                    Pull Order Details
+                                </button>
+                                <button class="suggestion-btn">
+                                    <i class="fas fa-exchange-alt"></i>
+                                    Suggest Alternatives
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="message user-message">
+                        <div class="message-avatar">
+                            <img src="https://ui-avatars.com/api/?name=Sarah+Johnson&background=6366f1&color=fff" alt="User">
+                        </div>
+                        <div class="message-content">
+                            <p>Yes, please generate a response for order #12345</p>
+                        </div>
+                    </div>
+                    <div class="message ai-message">
+                        <div class="message-avatar">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <div class="message-content">
+                            <p>Here's a suggested response:</p>
+                            <div class="response-draft">
+                                <p>"Dear John, I sincerely apologize for the delay with your order #12345. I've checked our system and see that your package is currently in transit and expected to arrive within 2 business days. As a gesture of goodwill, I'd like to offer you a 15% discount on your next purchase. Would you like me to expedite the shipping at no additional cost?"</p>
+                            </div>
+                            <div class="ai-actions">
+                                <button class="btn-use"><i class="fas fa-check"></i> Use This</button>
+                                <button class="btn-edit"><i class="fas fa-edit"></i> Edit</button>
+                                <button class="btn-regenerate"><i class="fas fa-sync"></i> Regenerate</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="chat-input-area">
+                    <button class="btn-attachment"><i class="fas fa-paperclip"></i></button>
+                    <input type="text" placeholder="Ask AI for help, suggestions, or information...">
+                    <button class="btn-send"><i class="fas fa-paper-plane"></i></button>
+                </div>
+            </div>
+            
+            <div class="ai-features-panel">
+                <h3>AI Capabilities</h3>
+                <div class="feature-list">
+                    <div class="ai-feature">
+                        <div class="feature-icon">
+                            <i class="fas fa-brain"></i>
+                        </div>
+                        <div class="feature-info">
+                            <h4>Sentiment Analysis</h4>
+                            <p>Detect customer emotions and adjust tone accordingly</p>
+                        </div>
+                    </div>
+                    <div class="ai-feature">
+                        <div class="feature-icon">
+                            <i class="fas fa-language"></i>
+                        </div>
+                        <div class="feature-info">
+                            <h4>Auto-Translation</h4>
+                            <p>Communicate in 50+ languages instantly</p>
+                        </div>
+                    </div>
+                    <div class="ai-feature">
+                        <div class="feature-icon">
+                            <i class="fas fa-history"></i>
+                        </div>
+                        <div class="feature-info">
+                            <h4>Context Memory</h4>
+                            <p>Remember customer history across all channels</p>
+                        </div>
+                    </div>
+                    <div class="ai-feature">
+                        <div class="feature-icon">
+                            <i class="fas fa-bolt"></i>
+                        </div>
+                        <div class="feature-info">
+                            <h4>Smart Suggestions</h4>
+                            <p>Get real-time response recommendations</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="features-section">
+        <div class="section-header">
+            <h2>Built for Speed. Designed for Excellence.</h2>
+            <p>Powerful features that make agents unstoppable</p>
+        </div>
+        
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon-large">
+                    <i class="fas fa-keyboard"></i>
+                </div>
+                <h3>Smart Shortcuts</h3>
+                <p>Customizable keyboard shortcuts for lightning-fast actions. Reduce clicks by 70%.</p>
+                <div class="shortcut-examples">
+                    <kbd>Ctrl+R</kbd> Quick Reply
+                    <kbd>Ctrl+T</kbd> New Ticket
+                    <kbd>Ctrl+S</kbd> Save & Close
+                </div>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon-large">
+                    <i class="fas fa-copy"></i>
+                </div>
+                <h3>Canned Responses 2.0</h3>
+                <p>Dynamic templates that adapt to each customer. Personalization at scale.</p>
+                <ul class="feature-list-items">
+                    <li><i class="fas fa-check"></i> Auto-fill customer data</li>
+                    <li><i class="fas fa-check"></i> Smart variable insertion</li>
+                    <li><i class="fas fa-check"></i> A/B test effectiveness</li>
+                </ul>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon-large">
+                    <i class="fas fa-sync"></i>
+                </div>
+                <h3>Omnichannel Hub</h3>
+                <p>Manage email, chat, phone, social media from one unified interface.</p>
+                <div class="channel-icons">
+                    <i class="fas fa-envelope"></i>
+                    <i class="fas fa-comments"></i>
+                    <i class="fas fa-phone"></i>
+                    <i class="fab fa-twitter"></i>
+                    <i class="fab fa-facebook"></i>
+                    <i class="fab fa-whatsapp"></i>
+                </div>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon-large">
+                    <i class="fas fa-users-cog"></i>
+                </div>
+                <h3>Smart Routing</h3>
+                <p>AI-powered ticket distribution based on agent skills, workload, and availability.</p>
+                <div class="routing-stats">
+                    <div class="routing-stat">
+                        <span class="stat-val">95%</span>
+                        <span class="stat-desc">First Contact Resolution</span>
+                    </div>
+                    <div class="routing-stat">
+                        <span class="stat-val">60%</span>
+                        <span class="stat-desc">Faster Assignment</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon-large">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h3>Quality Assurance</h3>
+                <p>Automated quality scoring and real-time coaching suggestions.</p>
+                <div class="qa-metrics">
+                    <div class="qa-item">
+                        <i class="fas fa-star"></i>
+                        <span>Tone Analysis</span>
+                    </div>
+                    <div class="qa-item">
+                        <i class="fas fa-clock"></i>
+                        <span>Response Time</span>
+                    </div>
+                    <div class="qa-item">
+                        <i class="fas fa-check-double"></i>
+                        <span>Resolution Quality</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon-large">
+                    <i class="fas fa-chart-pie"></i>
+                </div>
+                <h3>Real-Time Analytics</h3>
+                <p>Live dashboards showing performance metrics, trends, and actionable insights.</p>
+                <div class="mini-chart">
+                    <div class="chart-bar" style="height: 60%"></div>
+                    <div class="chart-bar" style="height: 80%"></div>
+                    <div class="chart-bar" style="height: 45%"></div>
+                    <div class="chart-bar" style="height: 90%"></div>
+                    <div class="chart-bar" style="height: 75%"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Grit & Motivation Section -->
+    <section class="grit-section">
+        <div class="grit-content">
+            <div class="grit-badge">
+                <i class="fas fa-medal"></i>
+                <span>Grit Score System</span>
+            </div>
+            <h2>Built with Grit. Driven by Excellence.</h2>
+            <p>We believe great customer service comes from resilience, determination, and continuous improvement. Our Grit Score system recognizes and rewards agents who go above and beyond.</p>
+            
+            <div class="grit-features">
+                <div class="grit-card">
+                    <div class="grit-icon">
+                        <i class="fas fa-fire"></i>
+                    </div>
+                    <h3>Streak Tracking</h3>
+                    <p>Maintain daily streaks for consistent performance and earn bonus points</p>
+                </div>
+                <div class="grit-card">
+                    <div class="grit-icon">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <h3>Achievement Badges</h3>
+                    <p>Earn badges for milestones: Problem Solver, Speed Demon, Customer Champion</p>
+                </div>
+                <div class="grit-card">
+                    <div class="grit-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3>Progress Visualization</h3>
+                    <p>See your growth over time with detailed progress charts and insights</p>
+                </div>
+                <div class="grit-card">
+                    <div class="grit-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h3>Team Leaderboards</h3>
+                    <p>Friendly competition with team rankings and collaborative challenges</p>
+                </div>
+            </div>
+            
+            <div class="grit-showcase">
+                <div class="grit-profile">
+                    <img src="https://ui-avatars.com/api/?name=Sarah+Johnson&background=6366f1&color=fff&size=128" alt="Profile">
+                    <div class="grit-stats">
+                        <div class="grit-level">
+                            <span class="level-label">Level</span>
+                            <span class="level-value">47</span>
+                        </div>
+                        <div class="grit-score">
+                            <span class="score-label">Grit Score</span>
+                            <span class="score-value">9,847</span>
+                        </div>
+                        <div class="grit-rank">
+                            <span class="rank-label">Rank</span>
+                            <span class="rank-value">#3 Top Performer</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="grit-badges-display">
+                    <div class="badge-item earned">
+                        <i class="fas fa-bolt"></i>
+                        <span>Speed Demon</span>
+                    </div>
+                    <div class="badge-item earned">
+                        <i class="fas fa-heart"></i>
+                        <span>Empathy Master</span>
+                    </div>
+                    <div class="badge-item earned">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>Problem Solver</span>
+                    </div>
+                    <div class="badge-item earned">
+                        <i class="fas fa-crown"></i>
+                        <span>Team Leader</span>
+                    </div>
+                    <div class="badge-item locked">
+                        <i class="fas fa-lock"></i>
+                        <span>Legend</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Training & Development -->
+    <section id="training" class="training-section">
+        <div class="section-header">
+            <h2>Continuous Learning Hub</h2>
+            <p>Grow your skills. Master your craft. Become unstoppable.</p>
+        </div>
+        
+        <div class="training-grid">
+            <div class="training-card featured">
+                <div class="training-thumbnail">
+                    <i class="fas fa-video"></i>
+                </div>
+                <div class="training-content">
+                    <span class="training-tag">Featured Course</span>
+                    <h3>Mastering Difficult Conversations</h3>
+                    <p>Learn proven techniques to de-escalate tense situations and turn unhappy customers into loyal advocates.</p>
+                    <div class="training-meta">
+                        <span><i class="fas fa-clock"></i> 45 min</span>
+                        <span><i class="fas fa-film"></i> 8 lessons</span>
+                        <span><i class="fas fa-signal"></i> Intermediate</span>
+                    </div>
+                    <button class="btn-start">Start Learning</button>
+                </div>
+            </div>
+            
+            <div class="training-card">
+                <div class="training-icon">
+                    <i class="fas fa-book-open"></i>
+                </div>
+                <h3>Product Knowledge</h3>
+                <p>Deep dive into all products and services</p>
+                <div class="progress-bar">
+                    <div class="progress" style="width: 75%"></div>
+                </div>
+                <span class="progress-text">75% Complete</span>
+            </div>
+            
+            <div class="training-card">
+                <div class="training-icon">
+                    <i class="fas fa-comments"></i>
+                </div>
+                <h3>Communication Excellence</h3>
+                <p>Perfect your written and verbal skills</p>
+                <div class="progress-bar">
+                    <div class="progress" style="width: 60%"></div>
+                </div>
+                <span class="progress-text">60% Complete</span>
+            </div>
+            
+            <div class="training-card">
+                <div class="training-icon">
+                    <i class="fas fa-brain"></i>
+                </div>
+                <h3>Emotional Intelligence</h3>
+                <p>Develop empathy and emotional awareness</p>
+                <div class="progress-bar">
+                    <div class="progress" style="width: 40%"></div>
+                </div>
+                <span class="progress-text">40% Complete</span>
+            </div>
+        </div>
+        
+        <div class="training-resources">
+            <h3>Quick Resources</h3>
+            <div class="resource-grid">
+                <div class="resource-item">
+                    <i class="fas fa-file-pdf"></i>
+                    <span>Best Practices Guide</span>
+                </div>
+                <div class="resource-item">
+                    <i class="fas fa-play-circle"></i>
+                    <span>Video Tutorials</span>
+                </div>
+                <div class="resource-item">
+                    <i class="fas fa-podcast"></i>
+                    <span>Expert Podcasts</span>
+                </div>
+                <div class="resource-item">
+                    <i class="fas fa-users"></i>
+                    <span>Peer Mentoring</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Analytics Section -->
+    <section id="analytics" class="analytics-section">
+        <div class="section-header">
+            <h2>Advanced Analytics</h2>
+            <p>Data-driven insights to optimize performance</p>
+        </div>
+        
+        <div class="analytics-dashboard">
+            <div class="analytics-card">
+                <h3>Response Time Trends</h3>
+                <div class="chart-container">
+                    <div class="bar-chart">
+                        <div class="bar-group">
+                            <div class="bar" style="height: 45%"></div>
+                            <span class="bar-label">Mon</span>
+                        </div>
+                        <div class="bar-group">
+                            <div class="bar" style="height: 65%"></div>
+                            <span class="bar-label">Tue</span>
+                        </div>
+                        <div class="bar-group">
+                            <div class="bar" style="height: 55%"></div>
+                            <span class="bar-label">Wed</span>
+                        </div>
+                        <div class="bar-group">
+                            <div class="bar" style="height: 80%"></div>
+                            <span class="bar-label">Thu</span>
+                        </div>
+                        <div class="bar-group">
+                            <div class="bar" style="height: 70%"></div>
+                            <span class="bar-label">Fri</span>
+                        </div>
+                        <div class="bar-group">
+                            <div class="bar" style="height: 90%"></div>
+                            <span class="bar-label">Sat</span>
+                        </div>
+                        <div class="bar-group">
+                            <div class="bar" style="height: 85%"></div>
+                            <span class="bar-label">Sun</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="analytics-card">
+                <h3>Customer Satisfaction</h3>
+                <div class="satisfaction-gauge">
+                    <div class="gauge-circle">
+                        <svg viewBox="0 0 100 100">
+                            <circle class="gauge-bg" cx="50" cy="50" r="45"></circle>
+                            <circle class="gauge-fill" cx="50" cy="50" r="45" stroke-dasharray="283" stroke-dashoffset="28"></circle>
+                        </svg>
+                        <div class="gauge-value">92%</div>
+                    </div>
+                    <div class="gauge-labels">
+                        <span>Excellent</span>
+                        <div class="rating-breakdown">
+                            <div class="rating-item">
+                                <span class="stars">★★★★★</span>
+                                <span class="count">78%</span>
+                            </div>
+                            <div class="rating-item">
+                                <span class="stars">★★★★☆</span>
+                                <span class="count">14%</span>
+                            </div>
+                            <div class="rating-item">
+                                <span class="stars">★★★☆☆</span>
+                                <span class="count">6%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="analytics-card">
+                <h3>Ticket Volume by Category</h3>
+                <div class="category-breakdown">
+                    <div class="category-item">
+                        <div class="category-bar" style="width: 85%"></div>
+                        <span class="category-name">Technical Support</span>
+                        <span class="category-count">342</span>
+                    </div>
+                    <div class="category-item">
+                        <div class="category-bar" style="width: 65%"></div>
+                        <span class="category-name">Billing</span>
+                        <span class="category-count">256</span>
+                    </div>
+                    <div class="category-item">
+                        <div class="category-bar" style="width: 45%"></div>
+                        <span class="category-name">Shipping</span>
+                        <span class="category-count">178</span>
+                    </div>
+                    <div class="category-item">
+                        <div class="category-bar" style="width: 30%"></div>
+                        <span class="category-name">Returns</span>
+                        <span class="category-count">124</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <div class="logo">
+                    <i class="fas fa-bolt"></i>
+                    <span>AgentForce Pro</span>
+                </div>
+                <p>Empowering customer service agents worldwide with cutting-edge tools and AI-powered assistance.</p>
+                <div class="social-links">
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-linkedin"></i></a>
+                    <a href="#"><i class="fab fa-github"></i></a>
+                    <a href="#"><i class="fab fa-youtube"></i></a>
+                </div>
+            </div>
+            
+            <div class="footer-links">
+                <div class="link-column">
+                    <h4>Product</h4>
+                    <a href="#">Features</a>
+                    <a href="#">Pricing</a>
+                    <a href="#">Integrations</a>
+                    <a href="#">API</a>
+                </div>
+                <div class="link-column">
+                    <h4>Resources</h4>
+                    <a href="#">Documentation</a>
+                    <a href="#">Help Center</a>
+                    <a href="#">Community</a>
+                    <a href="#">Blog</a>
+                </div>
+                <div class="link-column">
+                    <h4>Company</h4>
+                    <a href="#">About Us</a>
+                    <a href="#">Careers</a>
+                    <a href="#">Contact</a>
+                    <a href="#">Partners</a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 AgentForce Pro. All rights reserved. Built with ❤️ for customer service heroes.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
