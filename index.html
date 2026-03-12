@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fidium Triage Command Center Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment-timezone/0.5.43/moment-timezone-with-data.min.js"></script>
+    <style>
+        :root {
+            --primary: #0ea5e9;
+            --primary-dark: #0284c7;
+            --primary-light: #38bdf8;
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --bg-sidebar: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --script-bg: #f1f5f9;
+            --script-text: #1e293b;
+            --badge-sla: #dbeafe;
+            --badge-sla-text: #1e40af;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px rgba(0,0,0,0.07);
+            --shadow-lg: 0 10px 15px rgba(0,0,0,0.1);
+            --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-theme="dark"] {
+            --bg-body: #0f172a;
+            --bg-card: #1e293b;
+            --bg-sidebar: #1e293b;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --script-bg: #0f172a;
+            --script-text: #e2e8f0;
+            --badge-sla: #1e3a5f;
+            --badge-sla-text: #93c5fd;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            transition: var(--transition);
+            overflow: hidden;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow-md);
+            z-index: 100;
+            flex-shrink: 0;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            flex: 1;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        header h1 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            text-transform: uppercase;
+        }
+
+        .search-container {
+            position: relative;
+            width: 400px;
+            max-width: 100%;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        .search-bar {
+            width: 100%;
+            padding: 10px 15px 10px 40px;
+            border-radius: 8px;
+            border: none;
+            background: rgba(255,255,255,0.95);
+            font-size: 0.9rem;
+            outline: none;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        .search-bar:focus {
+            background: white;
+            box-shadow: 0 0 0 3px rgba(255,255,255,0.3);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .timezone-select {
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: none;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .timezone-select option {
+            background: var(--bg-card);
+            color: var(--text-main);
+        }
+
+        .time-display {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            font-size: 0.75rem;
+            opacity: 0.9;
+        }
+
+        .time-display .time {
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .theme-toggle {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 600;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .theme-toggle:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        /* Input Bar */
+        .input-bar {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 1.5rem;
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            flex-shrink: 0;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            min-width: 180px;
+            flex: 1;
+        }
+
+        .input-group label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-group input,
+        .input-group textarea {
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.9rem;
+            background: var(--bg-body);
+            color: var(--text-main);
+            font-family: inherit;
+            transition: var(--transition);
+        }
+
+        .input-group input:focus,
+        .input-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+        }
+
+        .input-group textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        .clear-btn {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            align-self: flex-end;
+        }
+
+        .clear-btn:hover {
+            background: #dc2626;
+            transform: translateY(-1px);
+        }
+
+        /* Main Layout */
+        .layout {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* Workspace */
+        .workspace {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .tabs {
+            display: flex;
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            padding: 0 1.5rem;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 14px 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: var(--transition);
+            position: relative;
+            bottom: -1px;
+        }
+
+        .tab-btn:hover {
+            color: var(--primary);
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .tab-content {
+            flex: 1;
+            padding: 1.5rem;
+            overflow-y: auto;
+            display: none;
+            background: var(--bg-body);
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Grid & Cards */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(450px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+            gap: 12px;
+        }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-main);
+            line-height: 1.4;
+            flex: 1;
+        }
+
+        .category-badge {
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 4px 8px;
+            border-radius: 4px;
+            background: var(--badge-sla);
+            color: var(--badge-sla-text);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+
+        .card-meta {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .sla-badge {
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 20px;
+            background: var(--badge-sla);
+            color: var(--badge-sla-text);
+        }
+
+        .dept-code {
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 20px;
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        [data-theme="dark"] .dept-code {
+            background: #451a03;
+            color: #fcd34d;
+        }
+
+        .indicators-box {
+            font-size: 0.8rem;
+            background: var(--bg-body);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            color: var(--text-main);
+            border-left: 3px solid var(--primary);
+        }
+
+        .indicators-box strong {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--primary);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .indicators-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .indicators-list li {
+            padding: 3px 0;
+            padding-left: 16px;
+            position: relative;
+        }
+
+        .indicators-list li::before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        .script-container {
+            background: var(--script-bg);
+            border-radius: 8px;
+            margin-bottom: 16px;
+            border: 1px solid var(--border);
+            flex-grow: 1;
+            overflow: hidden;
+        }
+
+        .script-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            background: rgba(0,0,0,0.03);
+            border-bottom: 1px solid var(--border);
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .script-box {
+            padding: 16px;
+            color: var(--script-text);
+            font-family: 'JetBrains Mono', 'Consolas', monospace;
+            font-size: 0.85rem;
+            white-space: pre-wrap;
+            word-break: break-word;
+            line-height: 1.6;
+            min-height: 60px;
+        }
+
+        .copy-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .copy-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        .copy-btn.success {
+            background: var(--success);
+        }
+
+        /* Toast */
+        #toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: #1e293b;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1000;
+            font-size: 0.9rem;
+            font-weight: 600;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-body);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .search-container {
+                width: 250px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 12px;
+                padding: 1rem;
+            }
+
+            .header-left {
+                width: 100%;
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .search-container {
+                width: 100%;
+            }
+
+            .header-right {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .input-bar {
+                flex-direction: column;
+                padding: 1rem;
+            }
+
+            .input-group {
+                width: 100%;
+            }
+
+            .clear-btn {
+                width: 100%;
+            }
+
+            .tabs {
+                padding: 0 1rem;
+            }
+
+            .tab-content {
+                padding: 1rem;
+            }
+        }
+
+        /* AI Search Badge */
+        .ai-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-left: 8px;
+        }
+
+        .search-info {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .highlight {
+            background: rgba(251, 191, 36, 0.3);
+            padding: 1px 2px;
+            border-radius: 2px;
+        }
+
+        [data-theme="dark"] .highlight {
+            background: rgba(251, 191, 36, 0.2);
+        }
+    </style>
+</head>
+<body data-theme="light">
+
+    <header>
+        <div class="header-left">
+            <div class="logo">
+                <div class="logo-icon">🎯</div>
+                <h1>Fidium Triage Command Center</h1>
+            </div>
+            <div class="search-container">
+                <span class="search-icon">🔍</span>
+                <input type="text" class="search-bar" id="smartSearch" placeholder="Search by title, indicator, category, or script content...">
+                <div class="search-info">
+                    <span class="ai-badge">✨ AI Smart Search</span>
+                    <span id="searchCount"></span>
+                </div>
+            </div>
+        </div>
+        <div class="header-right">
+            <select class="timezone-select" id="timezoneSelect" onchange="updateTimezone()">
+                <option value="America/New_York">Eastern Time</option>
+                <option value="America/Chicago">Central Time</option>
+                <option value="America/Denver">Mountain Time</option>
+                <option value="America/Los_Angeles">Pacific Time</option>
+                <option value="America/Anchorage">Alaska Time</option>
+                <option value="Pacific/Honolulu">Hawaii Time</option>
+            </select>
+            <div class="time-display">
+                <span class="time" id="timeDisplay">--:--:--</span>
+                <span id="dateDisplay">--/--</span>
+            </div>
+            <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">
+                <span>🌙</span> Dark Mode
+            </button>
+        </div>
+    </header>
+
+    <div class="input-bar">
+        <div class="input-group">
+            <label for="agentName">Agent Name</label>
+            <input type="text" id="agentName" placeholder="Your Name">
+        </div>
+        <div class="input-group">
+            <label for="customerName">Customer Name</label>
+            <input type="text" id="customerName" placeholder="Customer Name">
+        </div>
+        <div class="input-group">
+            <label for="streetName">Street Address</label>
+            <input type="text" id="streetName" placeholder="123 Main St">
+        </div>
+        <div class="input-group">
+            <label for="trCaseId">TR-Case ID</label>
+            <input type="text" id="trCaseId" placeholder="TR-123456">
+        </div>
+        <div class="input-group">
+            <label for="techId">Tech ID</label>
+            <input type="text" id="techId" placeholder="TECH-789">
+        </div>
+        <div class="input-group">
+            <label for="jepReason">JEP Reason / Extra Notes</label>
+            <textarea id="jepReason" rows="1" placeholder="e.g. missing materials, customer ill..."></textarea>
+        </div>
+        <button class="clear-btn" onclick="clearCaseData()">Clear All</button>
+    </div>
+
+    <div class="layout">
+        <div class="workspace">
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab('jeps', this)">
+                    📋 JEPs / AA Comments
+                </button>
+                <button class="tab-btn" onclick="switchTab('voicemails', this)">
+                    📞 Voicemail Scripts
+                </button>
+            </div>
+            <div id="jeps" class="tab-content active">
+                <div class="grid" id="jeps-grid"></div>
+            </div>
+            <div id="voicemails" class="tab-content">
+                <div class="grid" id="vm-grid"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast">
+        <span>✓</span>
+        <span id="toastMessage">Copied to clipboard!</span>
+    </div>
+
+    <script>
+        // Enhanced Database with Technician Verbiage Indicators
+        const db = {
+            jeps: [
+                { 
+                    title: "Customer-Reschedule due to customer availability landlord approval", 
+                    category: "J-C01_Customer_Not_Ready_SUB",
+                    template: "JEP {date} SUB", 
+                    sla: "72 hours", 
+                    indicators: ["Customer will call back to reschedule", "Customer is ill", "Customer needs wall fishing/cx will call electrician", "Customer needs approval from property manager", "Customer needs to trim their trees"] 
+                },
+                { 
+                    title: "Customer not ready", 
+                    category: "J-C01_Customer_Not_Ready_SUB",
+                    template: "JEP {date} SUB", 
+                    sla: "Wait for CX", 
+                    indicators: ["Customer will call back", "Ill", "Wall fishing", "Property manager approval", "Trim trees"] 
+                },
+                { 
+                    title: "Tree trim public property", 
+                    category: "J-R01_Tree_Trim_Required_ROW",
+                    template: "*tree* JEP {date} TREE", 
+                    sla: "72 hours", 
+                    indicators: ["Trim needed on serving pole", "Tree Trim ROW (Right of Way)"] 
+                },
+                { 
+                    title: "Customer-Needs HOA/management/property owner approval", 
+                    category: "J-C01_Customer_Not_Ready_MDU",
+                    template: "JEP {date} MDU", 
+                    sla: "1-2 weeks", 
+                    indicators: ["Multiple units in one building", "Needs MDU, property owner approves", ">4+ units"] 
+                },
+                { 
+                    title: "Defective Facilities", 
+                    category: "J-B08_Defective_Facilities",
+                    template: "*CM {date} VIA ({caseId}) \n\nJEP {date} CXM \n\n//no light", 
+                    sla: "1 week", 
+                    indicators: ["No light/Open splice", "No terminal", "Low light/High loss", "Missing Splitter", "Transposed fiber"] 
+                },
+                { 
+                    title: "Unavailable Facilites", 
+                    category: "J-G10_Unavailable_Facilities",
+                    template: "JEP {date} FACS \n\nCHECK#: BLAHBLAH", 
+                    sla: "Open", 
+                    code: "8444343486", 
+                    indicators: ["New build", "No fiber present", "Needs a new pair", "Over 2,000 ft"] 
+                },
+                { 
+                    title: "Traffic control /flaggers", 
+                    category: "J-B15_Field_Issue_Miss_Workload",
+                    template: "*Flaggers* JEP {date} WL", 
+                    sla: "72 hours", 
+                    code: "8333729010", 
+                    indicators: ["Needs Traffic/Flaggers", "Drop goes across busy road", "Double yellow lines", "Terminal is on the other side of the road"] 
+                },
+                { 
+                    title: "2 Man", 
+                    category: "J-B15_Field_Issue_Miss_Workload",
+                    template: "*2 Man* JEP {date} WL", 
+                    sla: "72 hours", 
+                    indicators: ["Needs 2 man", "2 man pull"] 
+                },
+                { 
+                    title: "Additional Material", 
+                    category: "J-B15_Field_Issue_Miss_Workload",
+                    template: "JEP {date} WL", 
+                    sla: "72 hours", 
+                    indicators: ["Needs additional material"] 
+                },
+                { 
+                    title: "Weather", 
+                    category: "J-B15_Field_Issue_Miss_Workload",
+                    template: "*weather* JEP {date} WL", 
+                    sla: "Wait for CX", 
+                    indicators: ["Too muddy", "Road blocked due to snow", "Weather conditions unsafe"] 
+                },
+                { 
+                    title: "BUCKET TRUCK", 
+                    category: "J-B15_Field_Issue_Miss_Workload",
+                    template: "*Bucket* JEP {date} WL", 
+                    sla: "72 hours", 
+                    indicators: ["Needs bucket truck", "Cannot reach with ladder", "Ladder is too short"] 
+                },
+                { 
+                    title: "PRIVATE TREE TRIM", 
+                    category: "J-C01_Customer_Not_Ready_SUB",
+                    template: "*tree* JEP {date} SUB", 
+                    sla: "72 hours", 
+                    indicators: ["Customer needs to trim their trees", "Foliage on private property"] 
+                },
+                { 
+                    title: "BSW", 
+                    category: "J-P01_Buried_Service_Wire",
+                    template: "JEP {date} BSW", 
+                    sla: "2-4 weeks", 
+                    indicators: ["Conduit (less than 2,000 feet)", "Cannot lay temp line", "Frozen conduit", "Direct bury"] 
+                }
+            ],
+            voicemails: [
+                { title: "Customer-Reschedule due to customer availability", template: "Hi, this is [agent_name] with Fidium. We have a technician onsite at your address on [street_name] and advised in order for us to proceed with the install there will need to be HOA or landlord approval. I have created case [TR-case ID] regarding this matter, and you may call us back at 833-372-9010 and reference case ID [provide TR case ID] when you are ready. \n\nWe will give you a follow-up call in 3 days to check on any updates and look forward to hearing from you soon to. Thank you for being a Fidium customer and have a great day!" },
+                { title: "Customer not ready", template: "Hi, this is [agent_name] with Fidium. Our technician at your address on [street_name], and let us know you'd like to reschedule. I've created case [TR-case ID] for you and you'll receive a text message that lets you update your install date by replying CHANGE." },
+                { title: "Tree trim public property", template: "Hi, this is [agent_name] with Fidium. We have a technician at your address on [street_name] and unfortunately unable to complete the install today due to needing the line professionally buried prior to the install. During thid time of year and ground freezing we are not able to bury until springtime and have placed your install on hold. If there are additional questions, please call the Fidium dispatch department at 833-372-9010 and reference case ID [provide TR case ID]." },
+                { title: "Customer-Needs HOA/management/property owner approval", template: "Hi, this is [agent_name] with Fidium. We have a technician onsite at your address on [street_name] and advised in order for us to proceed with the install there will need to be HOA or landlord approval. I have created case [TR-case ID] regarding this matter, and you may call us back at 833-372-9010 and reference case ID [provide TR case ID] when you are ready. \n\nWe will give you a follow-up call in 3 days to check on any updates and look forward to hearing from you soon to. Thank you for being a Fidium customer and have a great day!" },
+                { title: "Defective Facilities", template: "Hi, this is [agent_name] with Fidium. We have a technician onsite at your address on [street_name] and unfortunately unable to complete the install today due to needing additional assistance from our Construction team. This is not something you are required to be home for, and we should complete this within 1-2 weeks. Once this is completed, you will receive a text allowing you to change your scheduled date. If there are additional questions, please call the Fidium triage department at 833-372-9010 and reference case ID [provide TR case ID]" },
+                { title: "Unavailable Facilites", template: "Hi, this is [agent_name] with Fidium. We have a technician onsite at your address on [street_name] and unfortunately unable to complete the install today due to needing additional assistance from our Engineering team. This is not something you are required to be home for . you will receive a text once the outside work is done, allowing you to change your scheduled date by replying CHANGE or if this takes longer than expected we will call you back with an update.\nIf there are additional questions, or would like to reschedule over the phone, please call the Fidium triage department at 833-372-9010 and reference case ID [provide TR case ID].\nWe look forward to hearing from you soon and thank you for being a Fidium customer; have a great day!" },
+                { title: "Traffic control /flaggers", template: "Hi, this is [agent_name] with Fidium. We have a technician onsite at your address on [street_name] and unfortunately unable to complete the install today due to needing traffic control or police detail.\nThis is not something you are required to be home for and we should have this completed within 72 hours.\nonce the outside work is done, you will receive a text allowing you to change the install date by replying CHANGE.\nIf this takes longer than expected, we will call you back with an update.\nIf there are additional questions, or would like to reschedule over the phone, please call the Fidium triage department at 833-372-9010 and reference case ID [provide TR case ID].\nWe look forward to hearing from you soon and thank you for being a Fidium customer;\nhave a great day!" },
+                { title: "2 Man", template: "Hi, this is [agent_name] with Fidium.\nWe have a technician onsite at your address on [street_name] and unfortunately unable to complete the install today due to needing [JEP_REASON].\nI've updated the account and created case [TR-case ID], you will receive a text allowing you to change your install date by replying CHANGE or you may call us back at 844-4FIDIUM, that is 844-434-3486 to reschedule your appointment for when someone 18 years or older can be home.\nWe look forward to hearing from you soon and thank you for being a Fidium customer; have a great day!" },
+                { title: "Additional Material", template: "Hi, this is [agent_name] with Fidium. We have a technician onsite at your address on [street_name] and unfortunately unable to complete the install today due to needing Additional Material or police detail.\nThis is not something you are required to be home for and we should have this completed within 72 hours.\nonce the outside work is done, you will receive a text allowing you to change the install date by replying CHANGE.\nIf this takes longer than expected, we will call you back with an update.\nIf there are additional questions, or would like to reschedule over the phone, please call the Fidium triage department at 833-372-9010 and reference case ID [provide TR case ID].\nWe look forward to hearing from you soon and thank you for being a Fidium customer;\nhave a great day!" },
+                { title: "Weather", template: "Hi, this is [agent_name] with Fidium. We have a technician onsite at your address on [street_name] and unfortunately unable to complete the install today due to Weather.\nwe should have this completed within 72 hours. once the outside work is done, you will receive a text allowing you to change the install date by replying CHANGE.\nIf this takes longer than expected, we will call you back with an update.\nIf there are additional questions, or would like to reschedule over the phone, please call the Fidium triage department at 833-372-9010 and reference case ID [provide TR case ID].\nWe look forward to hearing from you soon and thank you for being a Fidium customer;\nhave a great day!" },
+                { title: "BUCKET TRUCK", template: "Hi, this is [agent_name] with Fidium.\nWe have a technician onsite at your address on [street_name] and unfortunately unable to complete the install today due to needing [JEP_REASON].\nI've updated the account and created case [TR-case ID], you will receive a text allowing you to change your install date by replying CHANGE or you may call us back at 844-4FIDIUM, that is 844-434-3486 to reschedule your appointment for when someone 18 years or older can be home.\nWe look forward to hearing from you soon and thank you for being a Fidium customer; have a great day!" },
+                { title: "PRIVATE TREE TRIM", template: "Hi, this is [agent_name] with Fidium. We have a technician onsite at your address on [street_name] and advised there is foliage or debris on private property preventing them from installing services today.\nUnfortunately, since we do not have right of way, this will need to be cared for by the customer.\nI have created case [TR-case ID] regarding this matter, and you may call us back once this has been completed at 833-372-9010 and reference case ID [provide TR case ID].\nWe will give you a follow-up call in 3 days to check on any updates and look forward to hearing from you soon.\nThank you for being a Fidium customer and have a great day!" },
+                { title: "BSW", template: "Hi, this is [agent_name] with Fidium.\nWe have a technician onsite at your address on [street_name] and unfortunately unable to complete the install today due to needing the line professionally buried prior to the install.\nThis is not something you are required to be home for, and we should complete  dependent upon the weather.\nOnce this is completed, you will receive a text allowing you to change your scheduled date.\nIf there are additional questions, please call the Fidium triage department at 833-372-9010 and reference case ID [provide TR case ID]" },
+                { title: "System outage", template: "Hi, this is [agent_name] with Fidium.\nWe have a technician onsite at your address on [street_name] and unfortunately we are unable to complete the install today due to our tools not working properly.\nWe apologize for the inconvenience and will need to reschedule your appointment.\nI've created case [TR-case ID] and you will receive a text allowing you to change your scheduled date.\nIf there are additional questions, please call the Fidium triage department at 833-372-9010 and reference case ID [provide TR case ID]" }
+            ]
+        };
+
+        // State management
+        let currentTheme = 'light';
+        let currentTimezone = 'America/New_York';
+        let timezoneInterval;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadPreferences();
+            updateTimezone();
+            render();
+            startTimezoneUpdates();
+        });
+
+        function loadPreferences() {
+            const savedTheme = localStorage.getItem('fidium_theme');
+            const savedTimezone = localStorage.getItem('fidium_timezone');
+            const savedAgent = localStorage.getItem('fidium_agent');
+            
+            if (savedTheme) {
+                currentTheme = savedTheme;
+                document.body.setAttribute('data-theme', savedTheme);
+                updateThemeButton(savedTheme);
+            }
+            
+            if (savedTimezone) {
+                currentTimezone = savedTimezone;
+                document.getElementById('timezoneSelect').value = savedTimezone;
+            }
+            
+            if (savedAgent) {
+                document.getElementById('agentName').value = savedAgent;
+            }
+        }
+
+        function savePreference(key, value) {
+            localStorage.setItem(key, value);
+        }
+
+        function toggleTheme() {
+            currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+            document.body.setAttribute('data-theme', currentTheme);
+            updateThemeButton(currentTheme);
+            savePreference('fidium_theme', currentTheme);
+        }
+
+        function updateThemeButton(theme) {
+            const btn = document.getElementById('themeBtn');
+            if (theme === 'dark') {
+                btn.innerHTML = '<span>☀️</span> Light Mode';
+            } else {
+                btn.innerHTML = '<span>🌙</span> Dark Mode';
+            }
+        }
+
+        function updateTimezone() {
+            const select = document.getElementById('timezoneSelect');
+            currentTimezone = select.value;
+            savePreference('fidium_timezone', currentTimezone);
+            updateDateTime();
+        }
+
+        function startTimezoneUpdates() {
+            if (timezoneInterval) clearInterval(timezoneInterval);
+            timezoneInterval = setInterval(updateDateTime, 1000);
+            updateDateTime();
+        }
+
+        function updateDateTime() {
+            try {
+                const now = moment().tz(currentTimezone);
+                document.getElementById('timeDisplay').innerText = now.format('HH:mm:ss');
+                document.getElementById('dateDisplay').innerText = now.format('MM/DD/YYYY');
+            } catch (e) {
+                console.error('Timezone error:', e);
+            }
+        }
+
+        function getUSDate() {
+            try {
+                return moment().tz(currentTimezone).format('MM/DD/YYYY');
+            } catch (e) {
+                return moment().format('MM/DD/YYYY');
+            }
+        }
+
+        function clearCaseData() {
+            const agentName = document.getElementById('agentName').value;
+            ['customerName', 'streetName', 'trCaseId', 'techId', 'jepReason'].forEach(id => {
+                document.getElementById(id).value = '';
+            });
+            document.getElementById('agentName').value = agentName;
+            savePreference('fidium_agent', agentName);
+            document.getElementById('smartSearch').value = '';
+            render();
+        }
+
+        // AI-Powered Smart Search with Fuzzy Matching
+        function fuzzyMatch(query, text) {
+            const normalizedQuery = query.toLowerCase().trim();
+            const normalizedText = text.toLowerCase();
+            
+            // Exact match
+            if (normalizedText.includes(normalizedQuery)) return 1;
+            
+            // Word-by-word matching
+            const queryWords = normalizedQuery.split(/\s+/);
+            const matches = queryWords.filter(word => 
+                word.length > 1 && normalizedText.includes(word)
+            );
+            
+            if (matches.length === queryWords.length) return 0.9;
+            if (matches.length >= queryWords.length * 0.5) return 0.7;
+            if (matches.length > 0) return 0.4;
+            
+            // Handle common abbreviations and synonyms
+            const synonyms = {
+                'hoa': ['hoa', 'homeowners', 'association', 'management'],
+                'md': ['md', 'multi', 'dwelling', 'apartment'],
+                'cx': ['cx', 'customer', 'client'],
+                'tech': ['tech', 'technician'],
+                'resched': ['resched', 'reschedule', 'rescheduling'],
+                'trim': ['trim', 'tree', 'foliage'],
+                'row': ['row', 'right', 'way', 'public'],
+                'facil': ['facil', 'facilities', 'facility'],
+                'buried': ['buried', 'bury', 'underground'],
+                'bucket': ['bucket', 'truck', 'lift'],
+                'flag': ['flag', 'flagger', 'traffic'],
+                'muddy': ['muddy', 'weather', 'rain'],
+                'snow': ['snow', 'weather', 'blocked']
+            };
+            
+            for (const [key, words] of Object.entries(synonyms)) {
+                if (normalizedQuery.includes(key)) {
+                    if (words.some(word => normalizedText.includes(word))) {
+                        return 0.8;
+                    }
+                }
+            }
+            
+            return 0;
+        }
+
+        function smartSearch(item, query, isVoicemail = false) {
+            const searchFields = [];
+            
+            if (!isVoicemail) {
+                searchFields.push(item.title);
+                searchFields.push(item.category || '');
+                searchFields.push((item.indicators || []).join(' '));
+                searchFields.push(item.sla || '');
+                searchFields.push(item.code || '');
+            }
+            
+            searchFields.push(item.template);
+            
+            const scores = searchFields.map(field => fuzzyMatch(query, field));
+            return Math.max(...scores, 0);
+        }
+
+        function populate(template, vars) {
+            return template
+                .replace(/\[agent_name\]/gi, vars.agent_name)
+                .replace(/\[customer_name\]/gi, vars.customer_name)
+                .replace(/\[street_name\]/gi, vars.street_name)
+                .replace(/\[caseId\]/gi, vars.caseId)
+                .replace(/\[TR-case ID\]/gi, vars.trCaseId)
+                .replace(/\[provide TR case ID\]/gi, vars.trCaseId)
+                .replace(/\{caseId\}/gi, vars.trCaseId)
+                .replace(/\[tech_id\]/gi, vars.techId)
+                .replace(/\[JEP_REASON\]/gi, vars.jep_reason)
+                .replace(/\{date\}/g, vars.date);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function highlightText(text, query) {
+            if (!query) return escapeHtml(text);
+            
+            const escaped = escapeHtml(text);
+            const words = query.toLowerCase().split(/\s+/).filter(w => w.length > 1);
+            let result = escaped;
+            
+            words.forEach(word => {
+                const regex = new RegExp(`(${word})`, 'gi');
+                result = result.replace(regex, '<span class="highlight">$1</span>');
+            });
+            
+            return result;
+        }
+
+        function render() {
+            const vars = {
+                agent_name: document.getElementById('agentName').value || '[Agent Name]',
+                customer_name: document.getElementById('customerName').value || '[Customer Name]',
+                street_name: document.getElementById('streetName').value || '[Street Name]',
+                trCaseId: document.getElementById('trCaseId').value || '[TR-Case ID]',
+                techId: document.getElementById('techId').value || '[Tech ID]',
+                jep_reason: document.getElementById('jepReason').value || '[REASON]',
+                date: getUSDate()
+            };
+            
+            const query = document.getElementById('smartSearch').value.trim();
+            const searchCountEl = document.getElementById('searchCount');
+            
+            // Filter JEPs
+            let filteredJeps = db.jeps;
+            if (query) {
+                const scoredJeps = db.jeps.map(jep => ({
+                    ...jep,
+                    score: smartSearch(jep, query, false)
+                })).filter(j => j.score > 0.3);
+                
+                scoredJeps.sort((a, b) => b.score - a.score);
+                filteredJeps = scoredJeps;
+                
+                searchCountEl.innerText = `Found ${filteredJeps.length} JEP${filteredJeps.length !== 1 ? 's' : ''}`;
+            } else {
+                searchCountEl.innerText = `Showing all ${db.jeps.length} JEPs`;
+            }
+
+            document.getElementById('jeps-grid').innerHTML = filteredJeps.map(j => `
+                <div class="card">
+                    <div class="card-header">
+                        <h4 class="card-title">${highlightText(j.title, query)}</h4>
+                        ${j.category ? `<span class="category-badge">${j.category.replace(/_/g, ' ')}</span>` : ''}
+                    </div>
+                    <div class="card-meta">
+                        <span class="sla-badge">⏱️ ${j.sla}</span>
+                        ${j.code ? `<span class="dept-code">📞 ${j.code}</span>` : ''}
+                    </div>
+                    ${j.indicators && j.indicators.length > 0 ? `
+                        <div class="indicators-box">
+                            <strong>🎯 Technician Verbiage Indicators:</strong>
+                            <ul class="indicators-list">
+                                ${j.indicators.map(ind => `<li>${highlightText(ind, query)}</li>`).join('')}
+                            </ul>
+                        </div>
+                    ` : ''}
+                    <div class="script-container">
+                        <div class="script-header">
+                            <span>📝 JEP Template</span>
+                        </div>
+                        <div class="script-box" id="jep-${j.title.replace(/\s+/g, '-')}">${populate(j.template, vars)}</div>
+                    </div>
+                    <button class="copy-btn" onclick="copyAction('jep-${j.title.replace(/\s+/g, '-')}', 'JEP Comment', this)">
+                        <span>📋</span> Copy Comment
+                    </button>
+                </div>
+            `).join('');
+
+            // Filter Voicemails
+            let filteredVms = db.voicemails;
+            if (query) {
+                const scoredVms = db.voicemails.map(vm => ({
+                    ...vm,
+                    score: smartSearch(vm, query, true)
+                })).filter(v => v.score > 0.3);
+                
+                scoredVms.sort((a, b) => b.score - a.score);
+                filteredVms = scoredVms;
+            }
+
+            document.getElementById('vm-grid').innerHTML = filteredVms.map(v => `
+                <div class="card">
+                    <div class="card-header">
+                        <h4 class="card-title">${highlightText(v.title, query)}</h4>
+                    </div>
+                    <div class="script-container">
+                        <div class="script-header">
+                            <span>🎤 Voicemail Script</span>
+                        </div>
+                        <div class="script-box" id="vm-${v.title.replace(/\s+/g, '-')}">${populate(v.template, vars)}</div>
+                    </div>
+                    <button class="copy-btn" onclick="copyAction('vm-${v.title.replace(/\s+/g, '-')}', 'Voicemail Script', this)">
+                        <span>📋</span> Copy Script
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        window.switchTab = (id, btn) => {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            btn.classList.add('active');
+        };
+
+        window.copyAction = (id, type, btn) => {
+            const text = document.getElementById(id).innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                const originalContent = btn.innerHTML;
+                btn.innerHTML = '<span>✓</span> Copied!';
+                btn.classList.add('success');
+                
+                const toast = document.getElementById('toast');
+                document.getElementById('toastMessage').innerText = `${type} copied!`;
+                toast.classList.add('show');
+                
+                setTimeout(() => { 
+                    btn.innerHTML = originalContent; 
+                    btn.classList.remove('success'); 
+                    toast.classList.remove('show');
+                }, 2000);
+            }).catch(err => {
+                console.error('Copy failed:', err);
+                showToast('Failed to copy!', true);
+            });
+        };
+
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').innerText = message;
+            toast.style.background = isError ? '#ef4444' : '#1e293b';
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+                toast.style.background = '#1e293b';
+            }, 2000);
+        }
+
+        // Event listeners for real-time updates
+        ['agentName', 'customerName', 'streetName', 'trCaseId', 'techId', 'jepReason'].forEach(id => {
+            document.getElementById(id).addEventListener('input', () => {
+                render();
+                if (id === 'agentName') {
+                    savePreference('fidium_agent', document.getElementById(id).value);
+                }
+            });
+        });
+
+        document.getElementById('smartSearch').addEventListener('input', render);
+    </script>
+</body>
+</html>
