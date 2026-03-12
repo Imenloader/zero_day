@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fidium Triage & AHT Saver</title>
+    <style>
+        :root {
+            --primary: #0284c7;
+            --primary-dark: #0369a1;
+            --bg-body: #f1f5f9;
+            --bg-card: #ffffff;
+            --text-main: #334155;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --warning: #f59e0b;
+        }
+
+        * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+
+        body {
+            margin: 0;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        header {
+            background-color: var(--primary);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            z-index: 10;
+        }
+
+        header h1 { margin: 0; font-size: 1.5rem; }
+        .us-date-badge { background: rgba(255,255,255,0.2); padding: 5px 12px; border-radius: 20px; font-weight: bold; }
+
+        .layout {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* Sidebar Inputs */
+        .sidebar {
+            width: 300px;
+            background: var(--bg-card);
+            padding: 20px;
+            border-right: 1px solid var(--border);
+            overflow-y: auto;
+        }
+
+        .sidebar h3 { margin-top: 0; color: var(--primary); }
+
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-muted); margin-bottom: 5px; }
+        .form-group input { 
+            width: 100%; padding: 8px 12px; border: 1px solid var(--border); 
+            border-radius: 4px; font-size: 0.95rem; 
+        }
+        .form-group input:focus { outline: none; border-color: var(--primary); }
+
+        /* Main Workspace */
+        .workspace {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .tabs {
+            display: flex;
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            padding: 0 20px;
+        }
+
+        .tab-btn {
+            background: none; border: none; padding: 15px 20px; font-size: 1rem;
+            font-weight: 600; color: var(--text-muted); cursor: pointer;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab-btn:hover { color: var(--primary); }
+        .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+        .tab-content {
+            flex: 1; padding: 20px; overflow-y: auto; display: none;
+        }
+        .tab-content.active { display: block; }
+
+        /* Grid & Cards */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 8px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            display: flex; flex-direction: column;
+        }
+
+        .card-header { border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 10px; }
+        .card-title { font-size: 1.1rem; font-weight: bold; color: var(--primary-dark); margin: 0 0 5px 0;}
+        .card-meta { font-size: 0.8rem; color: var(--text-muted); }
+        
+        .reasons-list { font-size: 0.85rem; background: var(--bg-body); padding: 8px; border-radius: 4px; margin-bottom: 10px; color: #475569;}
+        .reasons-list strong { color: var(--text-main); }
+
+        .script-box {
+            background: #1e293b; color: #f8fafc; font-family: monospace;
+            padding: 12px; border-radius: 6px; font-size: 0.9rem;
+            white-space: pre-wrap; margin-bottom: 15px; flex: 1;
+        }
+
+        .copy-btn {
+            background: var(--primary); color: white; border: none;
+            padding: 10px; border-radius: 4px; cursor: pointer; font-weight: 600;
+            text-align: center; transition: background 0.2s;
+        }
+        .copy-btn:hover { background: var(--primary-dark); }
+        .copy-btn.success { background: var(--success); }
+
+        /* Toast */
+        #toast {
+            position: fixed; bottom: 30px; right: 30px; background: var(--success);
+            color: white; padding: 12px 24px; border-radius: 4px; font-weight: bold;
+            opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 1000;
+        }
+        #toast.show { opacity: 1; }
+
+        @media (max-width: 768px) {
+            .layout { flex-direction: column; }
+            .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Fidium Triage & AHT Saver</h1>
+        <div class="us-date-badge" id="dateDisplay">USA Date: --/--</div>
+    </header>
+
+    <div class="layout">
+        <div class="sidebar">
+            <h3>Call Details</h3>
+            <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: -10px;">Fill this out to auto-populate scripts.</p>
+            
+            <div class="form-group">
+                <label>Agent Name</label>
+                <input type="text" id="agentName" placeholder="e.g. Ahmed">
+            </div>
+            <div class="form-group">
+                <label>Customer Name</label>
+                <input type="text" id="customerName" placeholder="e.g. Jane Doe">
+            </div>
+            <div class="form-group">
+                <label>Street Name</label>
+                <input type="text" id="streetName" placeholder="e.g. 123 Main St">
+            </div>
+            <div class="form-group">
+                <label>TR-Case ID / Tech ID</label>
+                <input type="text" id="caseId" placeholder="e.g. TR-987654 / LC123">
+            </div>
+        </div>
+
+        <div class="workspace">
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab('jeps', this)">JEPs & AA Comments</button>
+                <button class="tab-btn" onclick="switchTab('voicemails', this)">Voicemails</button>
+                <button class="tab-btn" onclick="switchTab('retention', this)">Retention</button>
+                <button class="tab-btn" onclick="switchTab('followup', this)">Follow Up</button>
+            </div>
+
+            <div id="jeps" class="tab-content active"><div class="grid" id="jeps-grid"></div></div>
+            <div id="voicemails" class="tab-content"><div class="grid" id="vm-grid"></div></div>
+            <div id="retention" class="tab-content"><div class="grid" id="retention-grid"></div></div>
+            <div id="followup" class="tab-content"><div class="grid" id="followup-grid"></div></div>
+        </div>
+    </div>
+
+    <div id="toast">Copied to clipboard!</div>
+
+    <script>
+        // 1. Calculate US Date dynamically (Eastern Time)
+        function getUSDate() {
+            const options = { timeZone: 'America/New_York', month: '2-digit', day: '2-digit' };
+            const formatter = new Intl.DateTimeFormat('en-US', options);
+            return formatter.format(new Date());
+        }
+        
+        const usDateString = getUSDate(); // Returns format MM/DD
+        document.getElementById('dateDisplay').innerText = `USA JEP Date: ${usDateString}`;
+
+        // 2. Data Extracted EXACTLY from the provided CSV files
+        const data = {
+            jeps: [
+                {
+                    title: "Customer-Reschedule due to customer availability landlord approval",
+                    reasons: "Customer will call back to reschedule, Customer is ill, Customer needs wall fishing/cx will call electrician, Customer needs approval from property manager, Customer needs to trim their trees",
+                    sla: "Up to 72 hours (3 working days) / Customer's timeline",
+                    code: "NSC_DSP_NNE_NH / NSC_DSP_NNE_ME",
+                    template: "JEP {date} SUB"
+                },
+                {
+                    title: "Customer not ready",
+                    reasons: "Customer will call back to reschedule, Customer is ill, Customer needs wall fishing/cx will call electrician, Customer needs approval from property manager, Customer needs to trim their trees",
+                    sla: "Up to 72 hours (3 working days) / Customer's timeline",
+                    code: "NSC_DSP_NNE_NH / NSC_DSP_NNE_ME",
+                    template: "JEP {date} SUB"
+                },
+                {
+                    title: "Tree trim public property",
+                    reasons: "Trim needed on serving pole, Tree Trim ROW (Right of Way)",
+                    sla: "Up to 72 hours (3 working days)",
+                    code: "NSC_DSP_NNE_VT",
+                    template: "*tree* JEP {date} TREE"
+                },
+                {
+                    title: "Customer-Needs HOA/management/property owner approval",
+                    reasons: "Multiple units in one building (>4+ units), Needs MDU, property owner approves",
+                    sla: "1 to 2 working weeks",
+                    code: "NSC_DSP_STATUS_CK_TNI (Primary Dispatch Legacy)",
+                    template: "JEP {date} MDU"
+                },
+                {
+                    title: "Defective Facilities",
+                    reasons: "No light/Open splice, No terminal, Low light/High loss, Missing Splitter",
+                    sla: "1 working week",
+                    code: "FMG",
+                    template: "*CM {date} VIA ({caseId}) \n\nJEP {date} CXM \n\n//no light"
+                },
+                {
+                    title: "Unavailable Facilites",
+                    reasons: "Transposed fiber, New build, No fiber present, Needs a new pair, Over 2,000 ft",
+                    sla: "Open (Once fixed follow up team will call customer back)",
+                    code: "Customer care (8444343486)",
+                    template: "JEP {date} FACS \n\nCHECK#: BLAHBLAH"
+                },
+                {
+                    title: "Traffic control /flaggers",
+                    reasons: "Needs Traffic/Flaggers – drop goes across busy road, double yellow lines, terminal is on the other side of the road",
+                    sla: "Up to 72 hours (3 working days)",
+                    code: "Fidium triage department (8333729010)",
+                    template: "*Flaggers* JEP {date} WL"
+                },
+                {
+                    title: "2 Man",
+                    reasons: "Needs 2 man – 2 man pull",
+                    sla: "Up to 72 hours (3 working days)",
+                    code: "Dispatch",
+                    template: "*2 Man* JEP {date} WL"
+                },
+                {
+                    title: "Additional Matrial",
+                    reasons: "Additional materials needed for install",
+                    sla: "Up to 72 hours (3 working days)",
+                    code: "Dispatch",
+                    template: "*Addtl Material* JEP {date} WL"
+                },
+                {
+                    title: "Weather",
+                    reasons: "Weather conditions prevent installation",
+                    sla: "Up to 72 hours (3 working days)",
+                    code: "Dispatch",
+                    template: "*Weather* JEP {date} WL"
+                },
+                {
+                    title: "BUCKET TRUCK",
+                    reasons: "Bucket truck required for installation",
+                    sla: "Up to 72 hours (3 working days)",
+                    code: "Dispatch",
+                    template: "*Bucket Truck* JEP {date} WL"
+                },
+                {
+                    title: "PRIVATE TREE TRIM",
+                    reasons: "Private tree trimming needed on customer property",
+                    sla: "Customer timeline",
+                    code: "Dispatch",
+                    template: "*Private Tree Trim* JEP {date} WL"
+                },
+                {
+                    title: "BSW",
+                    reasons: "Conduit (less than 2,000 feet), Cannot lay temp line, Frozen conduit, Direct bury",
+                    sla: "2-4 weeks (weather permitting)",
+                    code: "Dispatch",
+                    template: "JEP {date} BSW"
+                }
+            ],
+            voicemails: [
+                {
+                    title: "Customer-Reschedule due to customer availability",
+                    template: "Hi, this is [agent_name] with Fidium. We have a technician onsite at your address on [street_name] and advised in order for us to proceed with the install there will need to be HOA or landlord approval. I have created case [caseId] regarding this matter, and you may call us back at 833-372-9010 and reference case ID [caseId] when you are ready. \nWe will give you a follow-up call in 3 days to check on any updates and look forward to hearing from you soon to. Thank you for being a Fidium customer and have a great day!"
+                },
+                {
+                    title: "Customer not ready",
+                    template: "Hi, this is [agent_name] with Fidium. Our technician at your address on [street_name], and let us know you'd like to reschedule. I've created case [caseId] for you and you'll receive a text message that lets you update your install date by replying CHANGE."
+                },
+                {
+                    title: "Tree trim public property",
+                    template: "Hi, this is [agent_name] with Fidium. We have a technician at your address on [street_name] and unfortunately unable to complete the install today due to needing the line professionally buried prior to the install. During thid time of year and ground freezing we are not able to bury until springtime and have placed your install on hold. If there are additional questions, please call the Fidium dispatch department at 833-372-9010 and reference case ID [caseId]."
+                },
+                {
+                    title: "Customer-Needs HOA/management/property owner approval",
+                    template: "Hi, this is [agent_name] with Fidium. We have a technician onsite at your address on [street_name] and advised in order for us to proceed with the install there will need to be HOA or landlord approval. I have created case [caseId] regarding this matter, and you may call us back at 833-372-9010 and reference case ID [caseId] when you are ready. \nWe will give you a follow-up call in 3 days to check on any updates and look forward to hearing from you soon to. Thank you for being a Fidium customer and have a great day!"
+                },
+                {
+                    title: "Defective Facilities",
+                    template: "Hi, this is [agent_name] with Fidium. We have a technician onsite at your address on [street_name] and unfortunately we are unable to complete the install today due to defective facilities. We apologize for the inconvenience and will need to reschedule your appointment. I've created case [caseId] and you will receive a text allowing you to change your scheduled date. If there are additional questions, please call the Fidium triage department at 833-372-9010 and reference case ID [caseId]."
+                },
+                {
+                    title: "Unavailable Facilites",
+                    template: "Hi, this is [agent_name] with Fidium. We have a technician onsite at your address on [street_name] and unfortunately we are unable to complete the install today due to unavailable facilities. We apologize for the inconvenience and will need to reschedule your appointment. I've created case [caseId] and you will receive a text allowing you to change your scheduled date. If there are additional questions, please call the Fidium triage department at 833-372-9010 and reference case ID [caseId]."
+                },
+                {
+                    title: "Traffic control /flaggers",
+                    template: "Hi, this is [agent_name] with Fidium. We have a technician onsite at your address on [street_name] and unfortunately unable to complete the install today due to needing traffic control/flaggers. This is not something you are required to be home for, and we should complete dependent upon the weather. Once this is completed, you will receive a text allowing you to change your scheduled date. If there are additional questions, please call the Fidium triage department at 833-372-9010 and reference case ID [caseId]."
+                },
+                {
+                    title: "2 Man",
+                    template: "Hi, this is [agent_name] with Fidium. We have a technician onsite at your address on [street_name] and unfortunately unable to complete the install today due to needing a 2 man crew. This is not something you are required to be home for, and we should complete dependent upon the weather. Once this is completed, you will receive a text allowing you to change your scheduled date. If there are additional questions, please call the Fidium triage department at 833-372-9010 and reference case ID [caseId]."
+                },
+                {
+                    title: "Additional Matrial",
+                    template: "Hi, this is [agent_name] with Fidium. We have a technician onsite at your address on [street_name] and unfortunately unable to complete the install today due to needing additional materials. This is not something you are required to be home for, and we should complete dependent upon the weather. Once this is completed, you will receive a text allowing you to change your scheduled date. If there are additional questions, please call the Fidium triage department at 833-372-9010 and reference case ID [caseId]."
+                },
+                {
+                    title: "Weather",
+                    template: "Hi, this is [agent_name] with Fidium. We have a technician onsite at your address on [street_name] and unfortunately unable to complete the install today due to weather conditions. This is not something you are required to be home for, and we should complete dependent upon the weather. Once this is completed, you will receive a text allowing you to change your scheduled date. If there are additional questions, please call the Fidium triage department at 833-372-9010 and reference case ID [caseId]."
+                },
+                {
+                    title: "BUCKET TRUCK",
+                    template: "Hi, this is [agent_name] with Fidium. We have a technician onsite at your address on [street_name] and unfortunately unable to complete the install today due to needing a bucket truck. This is not something you are required to be home for, and we should complete dependent upon the weather. Once this is completed, you will receive a text allowing you to change your scheduled date. If there are additional questions, please call the Fidium triage department at 833-372-9010 and reference case ID [caseId]."
+                },
+                {
+                    title: "PRIVATE TREE TRIM",
+                    template: "Hi, this is [agent_name] with Fidium. We have a technician onsite at your address on [street_name] and unfortunately unable to complete the install today due to needing private tree trimming. This is not something you are required to be home for, and we should complete dependent upon the weather. Once this is completed, you will receive a text allowing you to change your scheduled date. If there are additional questions, please call the Fidium triage department at 833-372-9010 and reference case ID [caseId]."
+                },
+                {
+                    title: "BSW",
+                    template: "Hi, this is [agent_name] with Fidium. We have a technician onsite at your address on [street_name] and unfortunately unable to complete the install today due to needing the line professionally buried prior to the install. This is not something you are required to be home for, and we should complete dependent upon the weather. Once this is completed, you will receive a text allowing you to change your scheduled date. If there are additional questions, please call the Fidium triage department at 833-372-9010 and reference case ID [caseId]."
+                },
+                {
+                    title: "System outage",
+                    template: "Hi, this is [agent_name] with Fidium. We have a technician onsite at your address on [street_name] and unfortunately we are unable to complete the install today due to our tools not working properly. We apologize for the inconvenience and will need to reschedule your appointment. I've created case [caseId] and you will receive a text allowing you to change your scheduled date. If there are additional questions, please call the Fidium triage department at 833-372-9010 and reference case ID [caseId]."
+                }
+            ],
+            retention: [
+                {
+                    title: "Greeting & Identification",
+                    template: "Hi this is [agent_name] with Fidium. May I speak with [customer_name]?\n\nI understand the technician is onsite and you'd like to cancel the installation today, is that correct?"
+                },
+                {
+                    title: "Reason for Cancel (Probe)",
+                    template: "Thank you for letting me know, and I can help with that. Before we release the technician, may I ask the reason for wanting to cancel to make sure we handle this the right way?"
+                },
+                {
+                    title: "Value/Comparison Probe",
+                    template: "I totally understand wanting to stick with something familiar. Before we cancel it, would you be open to sharing what made you decide to stay with them? Most customers comparing options want to confirm the value, the speed they'll get, or whether the installation works around their schedule. I can help you look at that so you feel completely confident either way."
+                },
+                {
+                    title: "Price Objection (Benefits)",
+                    template: "Yes, I agree — pricing is very important. Fidium is a true fiber-to-the-home connection — not a shared cable line — so it's built for stability and speed consistency. Many customers notice the difference right away, especially with streaming or smart devices. We have no contracts, so your billing is month to month and you can cancel at any time."
+                },
+                {
+                    title: ""I Never Ordered This" (Closing)",
+                    template: "Thanks for your time today, [customer_name]. I've documented your request and the technician will be updated. If you ever change your mind, you can visit FidiumFiber.com or call us directly at 844-4FIDIUM to get reconnected — we'd love to have you back."
+                },
+                {
+                    title: "Bury Drop — Delay Explanation",
+                    template: "This will delay your install until we are able to bury the line, and we will have to reschedule after the line is buried."
+                },
+                {
+                    title: "Bury Drop — Proceeding Today",
+                    template: "By proceeding with the install, the technician will safely lay the line temporarily above ground and schedule the bury drop, which should take about 2–4 weeks*** to come and bury."
+                },
+                {
+                    title: "Bury Drop — Winter Constraint",
+                    template: "Winter months, we will not be able to bury when the ground is frozen and will start back up in the spring."
+                },
+                {
+                    title: "Timelines — Suspended Orders",
+                    template: "Conditions and weather permitting, our goal is to have the bury drop completed in 2–4 weeks, but in some cases it can take longer if the ground is frozen underneath."
+                }
+            ],
+            followup: [
+                {
+                    title: "Greeting",
+                    template: "Hello, This is [agent_name] From Fidium dispatch team, I believe I'm speaking with [customer_name]............."
+                },
+                {
+                    title: "BSW",
+                    template: "This call is to follow up on the installation that was supposed to be on ..... . just wanted to inform you that there's gonna be a delay on the installation because the wires need to be buried, unfortuntly based on the weather condition the install is gonne be delayed till the spring, But no worries, your service is not affected at all."
+                },
+                {
+                    title: "General Issue",
+                    template: "Hi, this is [agent_name] with Fidium. I'm calling about your installation appointment. Our technician reported an issue that prevents us from completing the installation. We've arranged a specialized team to resolve this as quickly as possible. For now, your appointment is on hold, and we'll update you soon or reschedule if needed. If you have questions, please call us at 844-4FIDIUM (844-434-3486). Thank you for your understanding. Have a great day!"
+                },
+                {
+                    title: "Prescreen",
+                    template: "We completed a pre-survey of your address, We're still working on your case. As soon as we're ready, we'll reach out to you to reschedule. appreciate your patience!"
+                },
+                {
+                    title: "Closing",
+                    template: "Thank you for choosing Fidium and have a good day."
+                }
+            ]
+        };
+
+        // 3. Render Engine
+        function getVars() {
+            return {
+                agent_name: document.getElementById('agentName').value || '[Agent Name]',
+                customer_name: document.getElementById('customerName').value || '[Customer Name]',
+                street_name: document.getElementById('streetName').value || '[Street Name]',
+                caseId: document.getElementById('caseId').value || '[TR-Case ID / Tech ID]',
+                date: usDateString // Uses dynamically generated US date
+            };
+        }
+
+        function populateTemplate(template, vars) {
+            return template
+                .replace(/\[agent_name\]/gi, vars.agent_name)
+                .replace(/\[customer_name\]/gi, vars.customer_name)
+                .replace(/\[street_name\]/gi, vars.street_name)
+                .replace(/\[caseId\]/gi, vars.caseId)
+                .replace(/\[TR-case ID\]/gi, vars.caseId)
+                .replace(/\{caseId\}/gi, vars.caseId)
+                .replace(/XX\/XX/g, vars.date)
+                .replace(/\{date\}/g, vars.date);
+        }
+
+        function renderAll() {
+            const vars = getVars();
+            
+            // Render JEPs (includes Reasons/SLA from CSV)
+            document.getElementById('jeps-grid').innerHTML = data.jeps.map(jep => `
+                <div class="card">
+                    <div class="card-header">
+                        <h4 class="card-title">${jep.title}</h4>
+                        <div class="card-meta"><strong>SLA:</strong> ${jep.sla} | <strong>Code/Dept:</strong> ${jep.code}</div>
+                    </div>
+                    <div class="reasons-list">
+                        <strong>CSV Reasons:</strong> ${jep.reasons}
+                    </div>
+                    <div class="script-box">${populateTemplate(jep.template, vars)}</div>
+                    <button class="copy-btn" onclick="copyText(this)">Copy JEP Line</button>
+                </div>
+            `).join('');
+
+            // Render Scripts (Voicemails, Retention, Follow Up)
+            const renderScriptGrid = (array, containerId) => {
+                document.getElementById(containerId).innerHTML = array.map(item => `
+                    <div class="card">
+                        <div class="card-header"><h4 class="card-title">${item.title}</h4></div>
+                        <div class="script-box">${populateTemplate(item.template, vars)}</div>
+                        <button class="copy-btn" onclick="copyText(this)">Copy Script</button>
+                    </div>
+                `).join('');
+            };
+
+            renderScriptGrid(data.voicemails, 'vm-grid');
+            renderScriptGrid(data.retention, 'retention-grid');
+            renderScriptGrid(data.followup, 'followup-grid');
+        }
+
+        // Event Listeners for Live Updates
+        ['agentName', 'customerName', 'streetName', 'caseId'].forEach(id => {
+            document.getElementById(id).addEventListener('input', renderAll);
+        });
+
+        // Tab Switcher
+        window.switchTab = function(tabId, btn) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            btn.classList.add('active');
+        };
+
+        // Copy Function
+        window.copyText = function(btn) {
+            const text = btn.previousElementSibling.innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                const orig = btn.innerText;
+                btn.innerText = "Copied!";
+                btn.classList.add("success");
+                
+                const toast = document.getElementById("toast");
+                toast.classList.add("show");
+                
+                setTimeout(() => {
+                    btn.innerText = orig;
+                    btn.classList.remove("success");
+                    toast.classList.remove("show");
+                }, 2000);
+            });
+        };
+
+        // Initial Render
+        renderAll();
+    </script>
+</body>
+</html>
